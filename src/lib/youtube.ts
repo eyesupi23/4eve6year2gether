@@ -85,10 +85,17 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
   return apiPromise
 }
 
+/**
+ * ปิดคำบรรยาย (CC) ของตัวเล่น
+ * playerVars cc_load_policy: 0 อย่างเดียวไม่พอ: ถ้าบัญชี YouTube ของคนดูเปิด CC ไว้ หรือคลิปตั้งให้ขึ้นเอง ก็ยังขึ้น
+ * ต้องถอดโมดูลคำบรรยายออกทุกครั้งที่คลิปเริ่มเล่น (เปลี่ยนเพลง / โหลดคลิปใหม่ โมดูลจะกลับมา)
+ */
 export function hideCaptions(p: YTPlayer | null | undefined) {
+  // unloadModule ไม่มีในเอกสารทางการ (จึงไม่อยู่ใน YTPlayer) แต่ใช้ได้จริง
+  const player = p as (YTPlayer & { unloadModule?: (name: string) => void }) | null | undefined
   try {
-    p?.unloadModule?.('captions')
-    p?.unloadModule?.('cc')
+    player?.unloadModule?.('captions')
+    player?.unloadModule?.('cc')
   } catch {
     // ตัวเล่นยังไม่พร้อม: ไม่เป็นไร รอบ PLAYING ถัดไปจะเรียกอีก
   }
