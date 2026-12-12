@@ -85,4 +85,13 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
   return apiPromise
 }
 
+export function hideCaptions(p: YTPlayer | null | undefined) {
+  try {
+    p?.unloadModule?.('captions')
+    p?.unloadModule?.('cc')
+  } catch {
+    // ตัวเล่นยังไม่พร้อม: ไม่เป็นไร รอบ PLAYING ถัดไปจะเรียกอีก
+  }
+}
+
 export const STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 }
