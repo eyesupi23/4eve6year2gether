@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { PixelIcon } from '../../components/PixelIcon'
 import { debutVideo } from '../../data/debutGallery'
-import { STATE, loadYouTubeApi, parseYoutube, toSeconds, type YTPlayer } from '../../lib/youtube'
+import { STATE, loadYouTubeApi, parseYoutube, toSeconds, type YTPlayer, hideCaptions } from '../../lib/youtube'
 
 const yt = parseYoutube(debutVideo.youtube)
 const youtubeId = yt.id
@@ -84,6 +84,7 @@ export function VideoScreen({ ref }: { ref?: Ref<VideoScreenHandle> }) {
             if (wantPlayRef.current) playFromStart()
           },
           onStateChange: (e) => {
+            if (e.data === STATE.PLAYING) hideCaptions(playerRef.current)
             // จบ (หรือถึงเวลา end) → วนกลับไปที่ start
             if (e.data === STATE.ENDED) {
               playerRef.current?.seekTo(startAt, true)
