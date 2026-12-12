@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { STATE, loadYouTubeApi, type YTPlayer } from '../../lib/youtube'
+import { STATE, loadYouTubeApi, type YTPlayer, hideCaptions } from '../../lib/youtube'
 
 export type Playable = { id: string; title: string; videoId: string; start: number }
 
@@ -65,7 +65,7 @@ export function useMusicPlayer(queue: Playable[]) {
         videoId: queueRef.current[0].videoId,
         width: '100%',
         height: '100%',
-        playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, modestbranding: 1 },
+        playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, modestbranding: 1, cc_load_policy: 0 },
         events: {
           onReady: () => {
             readyRef.current = true
@@ -77,6 +77,7 @@ export function useMusicPlayer(queue: Playable[]) {
           },
           onStateChange: (e) => {
             if (e.data === STATE.PLAYING) {
+              hideCaptions(playerRef.current)
               errorsRef.current = 0
               setPlaying(true)
             } else if (e.data === STATE.PAUSED || e.data === STATE.CUED) {
