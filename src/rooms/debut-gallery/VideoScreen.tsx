@@ -31,15 +31,23 @@ export function VideoScreen({ ref }: { ref?: Ref<VideoScreenHandle> }) {
   const playerRef = useRef<YTPlayer | null>(null)
   const readyRef = useRef(false)
   const wantPlayRef = useRef(false)
+  /** เริ่มเล่นจาก 0 แล้ว แต่ยังไม่ได้กระโดดไปที่ startAt */
+  const seekPendingRef = useRef(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [started, setStarted] = useState(false)
+  /** คลิปเล่นอยู่ที่ช่วงที่ตั้งไว้แล้ว (ก่อนหน้านั้นยังโชว์รูปปก) */
+  const [onAir, setOnAir] = useState(false)
   /** เบราว์เซอร์ไม่ยอมเล่นพร้อมเสียง → เล่นแบบปิดเสียงไปก่อน แล้วให้แตะเพื่อเปิดเสียง */
   const [needsTapForSound, setNeedsTapForSound] = useState(false)
 
   function playFromStart() {
     const p = playerRef.current
     if (!p) return
-    p.seekTo(startAt, true)
+    // คลิปยาวที่เริ่มกลางคลิป (เช่น 53:53) ถ้าสั่งเล่นตรงจุดนั้นเลย YouTube มักไม่เริ่มเล่นในจังหวะที่ผู้ใช้กด
+    // → โดนสลับเป็นปิดเสียงแล้วต้องแตะอีกครั้ง
+    // จึงเริ่มเล่นจากต้นคลิปก่อน (ได้สิทธิ์เล่นพร้อมเสียง) พอเล่นแล้วค่อยกระโดดไป startAt (ดู onStateChange)
+    // ระหว่างนี้ยังโชว์รูปปกบังไว้ จะไม่เห็นต้นคลิป
+    seekPendingRef.current = startAt > 0
     p.playVideo()
     // ถ้าเล่นไม่ขึ้น (เบราว์เซอร์บล็อกเสียง) → ปิดเสียงแล้วเล่น และขึ้นปุ่มให้แตะเปิดเสียง
     window.setTimeout(() => {
@@ -66,7 +74,6 @@ export function VideoScreen({ ref }: { ref?: Ref<VideoScreenHandle> }) {
         width: '100%',
         height: '100%',
         playerVars: {
-          start: startAt,
           ...(endAt ? { end: endAt } : {}),
           autoplay: 0,
           controls: 0,
@@ -84,7 +91,13 @@ export function VideoScreen({ ref }: { ref?: Ref<VideoScreenHandle> }) {
             if (wantPlayRef.current) playFromStart()
           },
           onStateChange: (e) => {
-            if (e.data === STATE.PLAYING) hideCaptions(playerRef.current)
+            if (e.data === STATE.PLAYING) {
+              hideCaptions(playerRef.current)
+              if (seekPendingRef.current) {
+                seekPendingRef.current = false
+                playerRef.current?.seekTo(startAt, true)
+              } else setOnAir(true)
+            }
             // จบ (หรือถึงเวลา end) → วนกลับไปที่ start
             if (e.data === STATE.ENDED) {
               playerRef.current?.seekTo(startAt, true)
@@ -140,7 +153,7 @@ export function VideoScreen({ ref }: { ref?: Ref<VideoScreenHandle> }) {
         {/* แผ่นใสบังไว้ กดหรือชี้เมาส์ที่คลิปไม่ได้ (ดูได้อย่างเดียว) */}
         <div aria-hidden="true" className="absolute inset-0" />
         {/* ก่อนเริ่ม: รูปปกคลิป */}
-        {!started && (
+        {(!started || !onAir) && (
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-ink bg-cover bg-center"
