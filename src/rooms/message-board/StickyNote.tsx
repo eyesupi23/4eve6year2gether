@@ -23,6 +23,7 @@ export function NotePaper({ message, stickers = [], author, color, size = 'note'
   const [left, right] = stickers
   const large = size === 'large'
   const sticker = large ? 'size-12 sm:size-14' : 'size-8 sm:size-9'
+  // บนกระดานกระดาษเป็นจัตุรัส: ข้อความยาวตัดที่ 4 บรรทัด (…) กดโน้ตเพื่ออ่านเต็ม
   return (
     <span
       className={`relative flex flex-col items-center justify-center text-center text-ink ${
@@ -36,7 +37,7 @@ export function NotePaper({ message, stickers = [], author, color, size = 'note'
       {right && <ItemSticker item={right} className={`absolute -right-2 -bottom-2 rotate-12 ${sticker}`} />}
       <span
         className={`font-semibold break-words ${
-          large ? 'text-2xl leading-relaxed' : 'text-[0.95rem] leading-snug'
+          large ? 'text-xl leading-relaxed sm:text-2xl' : 'line-clamp-4 text-[0.95rem] leading-snug'
         } ${message ? '' : 'text-ink/35'}`}
       >
         {message || 'ข้อความของคุณ'}
@@ -48,17 +49,21 @@ export function NotePaper({ message, stickers = [], author, color, size = 'note'
   )
 }
 
-/** โน้ตบนกระดานใหญ่ (ดูอย่างเดียว ข้อความแสดงเต็ม ไม่ต้องกดอ่าน) */
-export function StickyNote({ note, fresh }: { note: Note; fresh: boolean }) {
+/** โน้ตบนกระดานใหญ่ ข้อความยาวจะถูกตัด กดเพื่อเปิดอ่านเต็ม */
+export function StickyNote({ note, fresh, onOpen }: { note: Note; fresh: boolean; onOpen: () => void }) {
   const h = hashString(note.id)
   const tilt = `${(h % 7) - 3}deg`
   return (
-    <article
+    <button
+      type="button"
+      onClick={onOpen}
       style={{ transform: `rotate(${tilt})`, ['--tilt' as string]: tilt }}
-      className={`relative block w-full shadow-[4px_6px_0_0_rgb(74_53_48/0.3)] ${fresh ? 'animate-pop' : ''}`}
-      aria-label={`โน้ต${note.author ? `จาก ${note.author}` : ''}`}
+      className={`relative block w-full cursor-pointer shadow-[4px_6px_0_0_rgb(74_53_48/0.3)] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-glow focus-visible:outline-dashed ${
+        fresh ? 'animate-pop' : ''
+      }`}
+      aria-label={`อ่านโน้ต${note.author ? `จาก ${note.author}` : ''}: ${note.message}`}
     >
       <NotePaper message={note.message} stickers={note.stickers} author={note.author} color={paperOf(note.id)} />
-    </article>
+    </button>
   )
 }
