@@ -35,10 +35,18 @@ export interface LikesService {
 /** คำพูดสั้น ๆ ของเมมเบอร์ที่ลอยเป็น bubble ในหน้าแรก key = member id */
 export type MemberQuotes = Record<string, string>
 
+/**
+ * ผลตรวจรหัสแก้ bubble
+ * ok = ถูก, wrong_code = ผิด, too_many = ผิดบ่อยเกินไป (รอสักพัก), not_set = ยังไม่ได้ตั้งรหัสในฐานข้อมูล
+ */
+export type QuoteCodeStatus = 'ok' | 'wrong_code' | 'too_many' | 'not_set'
+
 export interface QuotesService {
   fetchAll(): Promise<MemberQuotes>
-  /** ข้อความว่าง = ลบ bubble ของคนนั้น */
-  set(memberId: string, message: string): Promise<void>
+  /** ตรวจรหัสก่อนเปิดหน้าแก้ข้อความ */
+  verifyCode(code: string): Promise<QuoteCodeStatus>
+  /** ข้อความว่าง = ลบ bubble ของคนนั้น / ฝั่ง server ตรวจรหัสซ้ำทุกครั้งที่บันทึก */
+  set(memberId: string, message: string, code: string): Promise<QuoteCodeStatus>
 }
 
 /** อันดับเกม FEVE RUN */
