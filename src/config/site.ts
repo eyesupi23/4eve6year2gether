@@ -24,7 +24,7 @@ export const NOTE_STICKER_MAX = 2
 /** จำนวนโน้ตที่โหลดต่อครั้ง (เลื่อนลงสุดกระดานจะโหลดหน้าถัดไปเอง) */
 export const NOTES_PAGE_SIZE = 24
 /** ความยาวคำพูดใน bubble ของเมมเบอร์หน้าแรก (สั้น ๆ จะได้ไม่บังฉาก) */
-export const QUOTE_MAX_LENGTH = 30
+export const QUOTE_MAX_LENGTH = 50
 
 /** เกม FEVE RUN: เก็บกี่อันดับ */
 export const RUN_TOP_SIZE = 10
