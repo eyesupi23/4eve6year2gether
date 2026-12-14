@@ -297,7 +297,7 @@ function TeaTable() {
 
 export default function HouseLobby() {
   const { christmas } = useSeason();
-  const { quotes, save } = useMemberQuotes();
+  const { quotes, save, verifyCode } = useMemberQuotes();
   const { speakingId, speak } = useSpeaker(quotes);
   const { playingId, toggle: toggleVoice } = useVoicePlayer();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -544,8 +544,9 @@ export default function HouseLobby() {
           member={editing}
           current={editing ? (quotes[editing.id] ?? "") : ""}
           onClose={() => setEditingId(null)}
-          onSave={async (id, message) => {
-            await save(id, message);
+          onVerify={verifyCode}
+          onSave={async (id, message, code) => {
+            await save(id, message, code);
             speak(id); // บันทึกแล้วให้คนนั้นพูดทันที
           }}
         />
