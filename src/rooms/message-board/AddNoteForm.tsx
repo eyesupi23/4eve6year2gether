@@ -63,7 +63,7 @@ export function AddNoteForm({ onSubmit, onDone }: Props) {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             maxLength={NOTE_MAX_LENGTH}
-            rows={3}
+            rows={4}
             autoFocus
             required
             placeholder="เช่น ยินดีด้วยกับ 6 ปีนะ!"
