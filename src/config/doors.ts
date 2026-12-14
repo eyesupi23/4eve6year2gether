@@ -24,7 +24,7 @@ export const doorLocks = {
  */
 export const featureLocks = {
   /** กดตัวศิลปินในโถงบ้านแล้วเขียนคำพูด (ล็อกแล้วยังเห็นคำพูดเดิมในบับเบิลตามปกติ) */
-  memberQuotes: false,
+  memberQuotes: true,
 }
 
 export type DoorKey = keyof typeof doorLocks
