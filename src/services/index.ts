@@ -20,4 +20,4 @@ export const likesService = supabaseEnabled ? supabaseLikesService : localLikesS
 export const quotesService = supabaseEnabled ? supabaseQuotesService : localQuotesService
 export const leaderboardService = supabaseEnabled ? supabaseLeaderboardService : localLeaderboardService
 
-export type { Note, NewNote, NotesPage, MemberQuotes, RunScore } from './types'
+export type { Note, NewNote, NotesPage, MemberQuotes, QuoteCodeStatus, RunScore } from './types'
