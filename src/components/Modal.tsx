@@ -35,7 +35,7 @@ export function Modal({ open, onClose, title, children, onKeyNav, size = 'sm', c
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={(e) => e.target === e.currentTarget && onClose()}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-label={title}
       className={`px-frame m-auto w-[calc(100%-2rem)] bg-paper p-0 text-ink backdrop:bg-sky-deep/80 ${
