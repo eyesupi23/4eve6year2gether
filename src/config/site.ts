@@ -16,7 +16,7 @@ export const site = {
   showSeasonToggle: false as boolean,
 } as const
 
-export const NOTE_MAX_LENGTH = 50
+export const NOTE_MAX_LENGTH = 150
 /** ความยาวชื่อคนเขียนโน้ต (ไม่บังคับ) */
 export const AUTHOR_MAX_LENGTH = 20
 /** จำนวนสติกเกอร์กิมมิกที่แปะมุมโน้ตได้ (ซ้ายบน / ขวาล่าง) */
